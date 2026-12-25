@@ -1326,6 +1326,39 @@
             border-radius: 10px;
         }
 
+        body.learn-mode .hero,
+        body.learn-mode .composer,
+        body.learn-mode .layout,
+        body.learn-mode .footer { display: none; }
+
+        body.auth-required .hero,
+        body.auth-required .composer,
+        body.auth-required .layout,
+        body.auth-required .learn-page,
+        body.auth-required .footer { display: none; }
+
+        .account-panel { max-width:480px; margin:48px auto 0; padding:24px; }
+        .account-panel h1 { margin:0 0 6px; font:500 30px/1.2 var(--serif); }
+        .account-panel p { color:var(--ink-soft); font-size:13px; line-height:1.5; }
+        .account-form { display:grid; gap:11px; margin-top:18px; }
+        .account-form input { width:100%; border:1px solid var(--line); border-radius:10px; padding:11px 13px; background:#fff; color:var(--ink); }
+        .account-message { min-height:19px; color:var(--rose)!important; }
+        .account-actions { display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; }
+        .account-link { color:var(--green); border:0; background:transparent; padding:6px 0; font-size:12px; font-weight:600; }
+        #accountControls { display:flex; align-items:center; gap:8px; }
+        #accountEmail { color:var(--muted); font-size:11px; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+        .learn-page { padding: 22px; margin-top: 22px; }
+        .learn-page-head { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+        .learn-page-head h2 { margin:0; font:500 28px/1.2 var(--serif); }
+        .learn-form { display:grid; gap:10px; max-width:720px; }
+        .learn-form input, .learn-form textarea { width:100%; border:1px solid var(--line); border-radius:10px; padding:11px 13px; background:#fff; color:var(--ink); }
+        .learn-notes { display:grid; gap:9px; margin-top:18px; max-width:900px; }
+        .learn-note { padding:13px 15px; border:1px solid var(--line); border-radius:11px; background:#fff; }
+        .learn-note-head { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+        .learn-note h3 { margin:0; font:500 17px/1.3 var(--serif); }
+        .learn-note p { margin:8px 0 0; color:var(--ink-soft); font-size:13px; line-height:1.55; white-space:pre-wrap; }
+
         .tip-panel {
             padding: 16px 18px;
             background: #fffaf2;
@@ -1493,7 +1526,7 @@
     </style>
 </head>
 
-<body>
+<body class="auth-required">
     <main class="shell">
         <header class="topbar">
             <div class="brand">
@@ -1504,6 +1537,10 @@
                 </div>
             </div>
             <div class="topbar-controls">
+                <div id="accountControls" hidden>
+                    <span id="accountEmail"></span>
+                    <button class="ghost-btn" id="signOutBtn" type="button">Sign out</button>
+                </div>
                 <label class="lang-pill" for="languageSelect">
                     <span>Language</span>
                     <select id="languageSelect" aria-label="Source language"></select>
@@ -1513,6 +1550,23 @@
                 </button>
             </div>
         </header>
+
+        <section class="panel account-panel" id="accountPanel" aria-labelledby="accountTitle">
+            <p class="eyebrow">Your Gloss account</p>
+            <h1 id="accountTitle">Sign in to continue</h1>
+            <p id="accountDescription">Create an account or sign in to keep your saved words and notes with you.</p>
+            <form class="account-form" id="accountForm">
+                <input id="accountName" autocomplete="name" placeholder="Name" aria-label="Name" hidden>
+                <input id="accountEmailInput" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required>
+                <input id="accountPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Password (at least 8 characters)" aria-label="Password" required>
+                <div class="account-actions">
+                    <button class="primary-btn" id="accountSubmitBtn" type="submit" style="min-height:44px;padding:0 18px">Sign in</button>
+                    <button class="account-link" id="toggleAccountModeBtn" type="button">Create an account</button>
+                </div>
+                <button class="account-link" id="resetPasswordBtn" type="button">Forgot password?</button>
+                <p class="account-message" id="accountMessage" role="status" aria-live="polite"></p>
+            </form>
+        </section>
 
         <section class="hero">
             <div>
@@ -1565,6 +1619,7 @@
                                 Slow</button>
                             <button class="icon-btn" id="copyPhraseBtn" type="button"
                                 title="Copy translation">Copy</button>
+                            <button class="icon-btn" id="learnMorePhraseBtn" type="button">Learn More</button>
                         </div>
                     </div>
 
@@ -1626,8 +1681,19 @@
             </aside>
         </div>
 
+        <section class="panel learn-page" id="learnMorePage" hidden aria-label="Learn More notes">
+            <div class="learn-page-head"><button class="icon-btn" id="backToBreakdownBtn" type="button">← Back</button><div><p class="eyebrow" style="margin-bottom:3px">Personal word notebook</p><h2>Learn More</h2></div></div>
+            <form class="learn-form" id="learnNoteForm">
+                <label>Word <input id="learnWord" maxlength="120" required placeholder="Type a word"></label>
+                <label>Note title <input id="learnTitle" maxlength="100" placeholder="For example: When to use this word"></label>
+                <label>Useful notes <textarea id="learnBody" rows="5" maxlength="5000" required placeholder="Add meaning, usage, grammar, examples, or a memory hint"></textarea></label>
+                <div style="display:flex;gap:8px"><button class="primary-btn" type="submit" style="min-height:42px;padding:0 18px">Save note</button><button class="icon-btn" id="clearLearnFormBtn" type="button">New note</button></div>
+            </form>
+            <div class="learn-notes" id="learnNotesList"></div>
+        </section>
+
         <footer class="footer">
-            <strong>gloss.</strong> supports French and Romanized Hindi in one self-contained page.<br>
+            <strong>gloss.</strong> supports French, Romanized Hindi, and Romanized Tamil in one self-contained page.<br>
             Includes curated offline dictionaries, pronunciation estimators, and live translation fallbacks when online.
         </footer>
     </main>
@@ -3824,6 +3890,29 @@
                             body: 'hai (“is”) is singular; hain (“are”) has a nasal sound and is used for plurals as well as polite “aap”.'
                         }
                     ]
+                },
+                ta: {
+                    code: 'ta',
+                    name: 'Romanized Tamil',
+                    bcp47: 'ta-IN',
+                    enabled: true,
+                    placeholder: 'Enter a Romanized Tamil word or phrase (e.g. vanakkam)…',
+                    accents: [],
+                    spellingNote: 'Type Tamil words using the Latin alphabet (Romanized Tamil).',
+                    dictionary: {},
+                    aliases: {},
+                    analyzeMorphemes: null,
+                    starter: 'vanakkam',
+                    examples: [
+                        { text: 'vanakkam', label: 'vanakkam', phrase: false },
+                        { text: 'nandri', label: 'nandri', phrase: false },
+                        { text: 'eppadi irukkeenga', label: 'eppadi irukkeenga', phrase: true },
+                        { text: 'en peyar', label: 'en peyar', phrase: true }
+                    ],
+                    tips: [
+                        { title: 'Romanized Tamil', body: 'Tamil words can be written with Latin letters in several ways. Keep your preferred spelling consistent when saving notes.' },
+                        { title: 'Word boundaries', body: 'In phrases, type each Tamil word separately with spaces so the app can show a word-by-word breakdown.' }
+                    ]
                 }
             };
 
@@ -3832,15 +3921,18 @@
              * ------------------------------------------------------------------ */
             const STORE_SAVED = 'gloss.savedWords.v1';
             const STORE_HISTORY = 'gloss.history.v1';
+            const STORE_NOTES = 'gloss.learnMoreNotes.v1';
 
             let currentLang = 'fr';
             let currentTab = 'history';
+            let editingNoteId = null;
             let currentTipIdx = 0;
             let currentBreakdown = null;
             let toastTimer = null;
 
             let savedWords = loadJson(STORE_SAVED, []);
             let historyItems = loadJson(STORE_HISTORY, []);
+            let learnMoreNotes = loadJson(STORE_NOTES, []);
             const lookupCache = new Map();
 
             function loadJson(key, fallback) {
@@ -3855,10 +3947,26 @@
             function saveJson(key, val) {
                 try {
                     localStorage.setItem(key, JSON.stringify(val));
+                    if ([STORE_SAVED, STORE_HISTORY, STORE_NOTES].includes(key)) {
+                        window.dispatchEvent(new CustomEvent('gloss-data-change', { detail: { key, val } }));
+                    }
                 } catch {
                     showToast('Browser storage is full or disabled.');
                 }
             }
+
+            window.addEventListener('gloss-account-data', (event) => {
+                const data = event.detail || {};
+                savedWords = Array.isArray(data.savedWords) ? data.savedWords : [];
+                historyItems = Array.isArray(data.historyItems) ? data.historyItems : [];
+                learnMoreNotes = Array.isArray(data.learnMoreNotes) ? data.learnMoreNotes : [];
+                localStorage.setItem(STORE_SAVED, JSON.stringify(savedWords));
+                localStorage.setItem(STORE_HISTORY, JSON.stringify(historyItems));
+                localStorage.setItem(STORE_NOTES, JSON.stringify(learnMoreNotes));
+                renderSidebar();
+                renderResults();
+                if (!$('#learnMorePage').hidden) renderLearnNotes();
+            });
 
             function showToast(msg) {
                 const el = $('#toast');
@@ -4097,7 +4205,7 @@
                 const morph = langCfg.analyzeMorphemes ? langCfg.analyzeMorphemes(clean) : null;
                 const estPron = langCfg.code === 'hi'
                     ? estimateHindiPronunciation(clean)
-                    : estimateFrenchPronunciation(clean);
+                    : langCfg.code === 'fr' ? estimateFrenchPronunciation(clean) : clean;
 
                 if (!allowNetwork) {
                     return {
@@ -4432,6 +4540,7 @@
             <div class="word-actions">
               <button class="icon-btn" type="button" data-speak="${esc(speakText)}" title="Listen at normal speed">🔊 Listen</button>
               <button class="icon-btn" type="button" data-speak-slow="${esc(speakText)}" title="Listen slowly">🐢 Slow</button>
+              <button class="icon-btn" type="button" id="openLearnMoreBtn">Learn More</button>
               <button class="icon-btn${isSaved ? ' active' : ''}" id="saveWordBtn" type="button" aria-pressed="${isSaved}">
                 ${isSaved ? '★ Saved' : '☆ Save'}
               </button>
@@ -4468,6 +4577,7 @@
                 panel.querySelectorAll('[data-lookup]').forEach((btn) => {
                     btn.addEventListener('click', () => runLookup(btn.dataset.lookup));
                 });
+                $('#openLearnMoreBtn')?.addEventListener('click', () => openLearnMore(wordText));
                 $('#saveWordBtn')?.addEventListener('click', () => toggleSaveWord(wordText, entry));
             }
 
@@ -4522,8 +4632,8 @@
                 $('#savedBadgeTab').textContent = String(langSaved.length);
 
                 const isSavedTab = currentTab === 'saved';
-                $('#tabHistory').classList.toggle('active', !isSavedTab);
-                $('#tabHistory').setAttribute('aria-selected', String(!isSavedTab));
+                $('#tabHistory').classList.toggle('active', currentTab === 'history');
+                $('#tabHistory').setAttribute('aria-selected', String(currentTab === 'history'));
                 $('#tabSaved').classList.toggle('active', isSavedTab);
                 $('#tabSaved').setAttribute('aria-selected', String(isSavedTab));
                 $('#sideFilter').hidden = !isSavedTab;
@@ -4720,6 +4830,12 @@
                 currentLang = e.target.value;
                 currentTipIdx = 0;
                 currentBreakdown = null;
+                if (!$('#learnMorePage').hidden) {
+                    editingNoteId = null;
+                    $('#learnTitle').value = '';
+                    $('#learnBody').value = '';
+                    renderLearnNotes();
+                }
                 setStatus('');
                 renderLanguageUI();
                 runLookup(LANGUAGES[currentLang].starter);
@@ -4776,6 +4892,10 @@
                     showToast('Could not copy translation.');
                 }
             });
+            $('#learnMorePhraseBtn').addEventListener('click', () => {
+                const token = currentBreakdown?.tokens?.[currentBreakdown.selectedIdx];
+                if (token?.type === 'word') openLearnMore(token.text);
+            });
 
             $('#tabHistory').addEventListener('click', () => {
                 currentTab = 'history';
@@ -4784,6 +4904,70 @@
             $('#tabSaved').addEventListener('click', () => {
                 currentTab = 'saved';
                 renderSidebar();
+            });
+            function openLearnMore(word = '') {
+                editingNoteId = null;
+                $('#learnWord').value = word;
+                $('#learnTitle').value = '';
+                $('#learnBody').value = '';
+                $('#learnMorePage').hidden = false;
+                document.body.classList.add('learn-mode');
+                renderLearnNotes();
+                $('#learnWord').focus();
+            }
+
+            function renderLearnNotes() {
+                const word = $('#learnWord').value.trim();
+                const matching = learnMoreNotes.filter((note) => note.lang === currentLang &&
+                    (!word || normalizeExact(note.word || '', currentLang) === normalizeExact(word, currentLang)));
+                $('#learnNotesList').innerHTML = matching.length ? matching.map((note) => `
+                    <article class="learn-note">
+                        <div class="learn-note-head"><h3>${esc(note.title || 'Word note')} <span style="font:500 12px var(--sans);color:var(--muted)">· ${esc(note.word || 'Unassigned')}</span></h3>
+                            <div><button class="icon-btn" type="button" data-learn-edit="${esc(note.id)}">Edit</button> <button class="remove-btn" type="button" data-learn-delete="${esc(note.id)}" aria-label="Delete note">×</button></div></div>
+                        <p>${esc(note.body || '')}</p>
+                    </article>`).join('') : '<div class="side-empty">No notes for this word yet. Add a useful note above.</div>';
+                $('#learnNotesList').querySelectorAll('[data-learn-edit]').forEach((button) => button.addEventListener('click', () => {
+                    const note = learnMoreNotes.find((item) => item.id === button.dataset.learnEdit && item.lang === currentLang);
+                    if (!note) return;
+                    editingNoteId = note.id;
+                    $('#learnWord').value = note.word || '';
+                    $('#learnTitle').value = note.title || '';
+                    $('#learnBody').value = note.body || '';
+                    $('#learnWord').focus();
+                    renderLearnNotes();
+                }));
+                $('#learnNotesList').querySelectorAll('[data-learn-delete]').forEach((button) => button.addEventListener('click', () => {
+                    learnMoreNotes = learnMoreNotes.filter((item) => item.id !== button.dataset.learnDelete);
+                    if (editingNoteId === button.dataset.learnDelete) editingNoteId = null;
+                    saveJson(STORE_NOTES, learnMoreNotes);
+                    renderLearnNotes();
+                }));
+            }
+
+            $('#learnWord').addEventListener('input', renderLearnNotes);
+            $('#learnNoteForm').addEventListener('submit', (event) => {
+                event.preventDefault();
+                const word = $('#learnWord').value.trim();
+                const body = $('#learnBody').value.trim();
+                if (!word || !body) return;
+                const note = { id: editingNoteId || `note-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, lang: currentLang, word, title: $('#learnTitle').value.trim() || 'Word note', body, updatedAt: Date.now() };
+                if (editingNoteId) learnMoreNotes = learnMoreNotes.map((item) => item.id === editingNoteId && item.lang === currentLang ? note : item);
+                else learnMoreNotes.unshift(note);
+                saveJson(STORE_NOTES, learnMoreNotes);
+                editingNoteId = null;
+                $('#learnTitle').value = '';
+                $('#learnBody').value = '';
+                renderLearnNotes();
+            });
+            $('#clearLearnFormBtn').addEventListener('click', () => {
+                editingNoteId = null;
+                $('#learnTitle').value = '';
+                $('#learnBody').value = '';
+                $('#learnWord').focus();
+            });
+            $('#backToBreakdownBtn').addEventListener('click', () => {
+                document.body.classList.remove('learn-mode');
+                $('#learnMorePage').hidden = true;
             });
             $('#sideFilter').addEventListener('input', renderSidebar);
 
@@ -4809,6 +4993,196 @@
             renderLanguageUI();
             runLookup(LANGUAGES[currentLang].starter);
         })();
+    </script>
+    <script src="./firebase-config.js"></script>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+        import {
+            createUserWithEmailAndPassword,
+            getAuth,
+            onAuthStateChanged,
+            sendPasswordResetEmail,
+            signInWithEmailAndPassword,
+            signOut,
+            updateProfile
+        } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+        import {
+            doc,
+            getDoc,
+            getFirestore,
+            serverTimestamp,
+            setDoc
+        } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+
+        const firebaseConfig = window.GLOSS_FIREBASE_CONFIG || {};
+
+        const $ = (selector) => document.querySelector(selector);
+        const accountMessage = $('#accountMessage');
+        const form = $('#accountForm');
+        let creatingAccount = false;
+        let auth;
+        let db;
+        let cloudReady = false;
+        let signedInUser = null;
+        const localKeys = {
+            savedWords: 'gloss.savedWords.v1',
+            historyItems: 'gloss.history.v1',
+            learnMoreNotes: 'gloss.learnMoreNotes.v1'
+        };
+
+        function setAccountMessage(message = '') {
+            accountMessage.textContent = message;
+        }
+
+        function setAccountMode(create) {
+            creatingAccount = create;
+            $('#accountTitle').textContent = create ? 'Create your account' : 'Sign in to continue';
+            $('#accountDescription').textContent = create
+                ? 'Your saved words and Learn More notes will be kept with your account.'
+                : 'Sign in to open your saved words and notes.';
+            $('#accountName').hidden = !create;
+            $('#accountName').required = create;
+            $('#accountPassword').autocomplete = create ? 'new-password' : 'current-password';
+            $('#accountSubmitBtn').textContent = create ? 'Create account' : 'Sign in';
+            $('#toggleAccountModeBtn').textContent = create ? 'I already have an account' : 'Create an account';
+            $('#resetPasswordBtn').hidden = create;
+            setAccountMessage('');
+        }
+
+        function localData() {
+            const read = (key) => {
+                try {
+                    const value = JSON.parse(localStorage.getItem(key) || '[]');
+                    return Array.isArray(value) ? value : [];
+                } catch { return []; }
+            };
+            return {
+                savedWords: read(localKeys.savedWords),
+                historyItems: read(localKeys.historyItems),
+                learnMoreNotes: read(localKeys.learnMoreNotes)
+            };
+        }
+
+        function friendlyAuthError(error) {
+            const messages = {
+                'auth/invalid-email': 'Enter a valid email address.',
+                'auth/invalid-credential': 'Email or password is incorrect.',
+                'auth/user-not-found': 'No account was found for that email.',
+                'auth/wrong-password': 'Email or password is incorrect.',
+                'auth/email-already-in-use': 'An account already uses that email. Sign in instead.',
+                'auth/weak-password': 'Use a stronger password with at least 8 characters.',
+                'auth/too-many-requests': 'Too many attempts. Wait a bit and try again.',
+                'auth/network-request-failed': 'Could not reach Firebase. Check your connection.'
+            };
+            return messages[error?.code] || 'Firebase could not complete that request. Check the project setup and try again.';
+        }
+
+        $('#toggleAccountModeBtn').addEventListener('click', () => setAccountMode(!creatingAccount));
+        $('#resetPasswordBtn').addEventListener('click', async () => {
+            const email = $('#accountEmailInput').value.trim();
+            if (!email) { setAccountMessage('Enter your email address first.'); $('#accountEmailInput').focus(); return; }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                setAccountMessage('If an account exists for that email, a reset link has been sent.');
+            } catch (error) { setAccountMessage(friendlyAuthError(error)); }
+        });
+        $('#signOutBtn').addEventListener('click', () => signOut(auth));
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!auth || !db) { setAccountMessage('Firebase is not configured yet. Add your Firebase Web App config to index.html.'); return; }
+            const email = $('#accountEmailInput').value.trim();
+            const password = $('#accountPassword').value;
+            const name = $('#accountName').value.trim();
+            const submit = $('#accountSubmitBtn');
+            submit.disabled = true;
+            setAccountMessage('');
+            try {
+                if (creatingAccount) {
+                    const credential = await createUserWithEmailAndPassword(auth, email, password);
+                    if (name) await updateProfile(credential.user, { displayName: name });
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                }
+            } catch (error) {
+                setAccountMessage(friendlyAuthError(error));
+            } finally {
+                submit.disabled = false;
+            }
+        });
+
+        const configured = Object.values(firebaseConfig).every((value) =>
+            typeof value === 'string' && value && !value.startsWith('REPLACE_'));
+        if (!configured) {
+            setAccountMessage('Add your Firebase Web App config to index.html to enable accounts.');
+        } else {
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                onAuthStateChanged(auth, async (user) => {
+                    signedInUser = user;
+                    cloudReady = false;
+                    if (!user) {
+                        document.body.classList.add('auth-required');
+                        document.body.classList.remove('learn-mode');
+                        $('#learnMorePage').hidden = true;
+                        $('#accountPanel').hidden = false;
+                        $('#accountControls').hidden = true;
+                        return;
+                    }
+
+                    $('#accountControls').hidden = false;
+                    $('#accountEmail').textContent = user.displayName || user.email || 'Signed in';
+                    try {
+                        const profileRef = doc(db, 'users', user.uid);
+                        const profile = await getDoc(profileRef);
+                        await setDoc(profileRef, {
+                            uid: user.uid,
+                            email: user.email || '',
+                            displayName: user.displayName || '',
+                            createdAt: profile.exists() && profile.data().createdAt ? profile.data().createdAt : serverTimestamp(),
+                            updatedAt: serverTimestamp()
+                        }, { merge: true });
+
+                        const dataRef = doc(db, 'users', user.uid, 'privateData', 'appState');
+                        const stored = await getDoc(dataRef);
+                        const data = stored.exists() ? stored.data() : localData();
+                        if (!stored.exists()) await setDoc(dataRef, { ...data, updatedAt: serverTimestamp() });
+                        window.dispatchEvent(new CustomEvent('gloss-account-data', { detail: data }));
+                        cloudReady = true;
+                        $('#accountPanel').hidden = true;
+                        document.body.classList.remove('auth-required');
+                    } catch (error) {
+                        document.body.classList.add('auth-required');
+                        $('#accountPanel').hidden = false;
+                        setAccountMessage(`Could not load your Firestore data: ${friendlyAuthError(error)}`);
+                    }
+                });
+
+                window.addEventListener('gloss-data-change', async (event) => {
+                    if (!cloudReady || !signedInUser) return;
+                    const fieldByKey = {
+                        'gloss.savedWords.v1': 'savedWords',
+                        'gloss.history.v1': 'historyItems',
+                        'gloss.learnMoreNotes.v1': 'learnMoreNotes'
+                    };
+                    const field = fieldByKey[event.detail?.key];
+                    if (!field) return;
+                    try {
+                        await setDoc(doc(db, 'users', signedInUser.uid, 'privateData', 'appState'), {
+                            [field]: event.detail.val,
+                            updatedAt: serverTimestamp()
+                        }, { merge: true });
+                    } catch (error) {
+                        setAccountMessage(`Could not sync account data: ${friendlyAuthError(error)}`);
+                    }
+                });
+            } catch (error) {
+                setAccountMessage(`Could not start Firebase: ${friendlyAuthError(error)}`);
+            }
+        }
     </script>
 </body>
 
